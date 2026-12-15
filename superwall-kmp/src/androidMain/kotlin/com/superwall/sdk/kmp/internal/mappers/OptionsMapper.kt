@@ -37,6 +37,7 @@ import com.superwall.sdk.store.testmode.TestModeBehavior as NativeTestModeBehavi
  * - `enableExperimentalDeviceVariables` is actually wired (dead in the
  * Flutter layer).
  * - iOS-only options (`shouldBypassAppTransactionCheck`, `maxConfigRetryCount`,
+ *   `enableUserIdSeed`,
  *   `shouldShowWebRestorationAlert`, `shouldShowWebPurchaseConfirmationAlert`,
  *   `transactionBackgroundView` semantics aside) are documented no-ops here
  *   because superwall-android has no equivalent fields.

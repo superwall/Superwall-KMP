@@ -114,7 +114,7 @@ import platform.Foundation.NSNumber
 
 /**
  * Maps the typed `SWBEventEnvelope` — the Swift bridge's destructuring of all
- * 87 SuperwallKit 4.19.1 event cases — into the common [SuperwallEventInfo].
+ * 87 SuperwallKit 4.20.0 event cases — into the common [SuperwallEventInfo].
  *
  * The envelope is flat and sparse, so the payload copy is uniform; only the
  * event-type discriminator needs a mapping. Fidelity notes:

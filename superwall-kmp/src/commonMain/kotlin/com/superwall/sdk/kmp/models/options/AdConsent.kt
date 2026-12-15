@@ -21,8 +21,8 @@ public enum class AdConsentStatus {
  * Apps with users in the EEA, UK or Switzerland that don't use a TCF banner
  * should set it from their consent flow. Both are reported as denied while
  * `Superwall.eventTrackingBehavior` is [EventTrackingBehavior.NONE]; on iOS,
- * personalization is also reported as denied when the user hasn't allowed
- * tracking, unless the app set it.
+ * both are also reported as denied when the user has denied App Tracking
+ * Transparency or it's restricted, whatever the app set.
  */
 public data class AdConsent(
     /** Consent to sending the user's data to Google and Meta for advertising. */

@@ -37,7 +37,7 @@ Two steps (iOS 15+, built with Xcode 26 or later):
    https://github.com/superwall/Superwall-KMP
    ```
 
-   In Xcode: File → Add Package Dependencies… → paste the URL → add the `SuperwallKMPBridge` product to your app target. The package pins SuperwallKit iOS (exact `4.19.1`) transitively — do not add SuperwallKit separately.
+   In Xcode: File → Add Package Dependencies… → paste the URL → add the `SuperwallKMPBridge` product to your app target. The package pins SuperwallKit iOS (exact `4.20.0`) transitively — do not add SuperwallKit separately.
 
    The Kotlin side compiles against the bridge's ObjC headers only (compile-only cinterop); your app supplies the binary by linking the SPM package. If it is missing you'll get a link error at app build time, not at runtime.
 

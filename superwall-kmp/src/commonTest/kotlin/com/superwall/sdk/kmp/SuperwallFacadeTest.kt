@@ -176,6 +176,8 @@ class SuperwallFacadeTest {
                 "latestPaywallInfo" to { Superwall.latestPaywallInfo },
                 "preloadAllPaywalls" to { Superwall.preloadAllPaywalls() },
                 "preloadPaywalls" to { Superwall.preloadPaywalls(setOf("p")) },
+                "unloadAllPaywalls" to { Superwall.unloadAllPaywalls() },
+                "unloadPaywalls" to { Superwall.unloadPaywalls(setOf("p")) },
                 "togglePaywallSpinner" to { Superwall.togglePaywallSpinner(true) },
                 "overrideProductsByName get" to { Superwall.overrideProductsByName },
                 "overrideProductsByName set" to { Superwall.overrideProductsByName = mapOf("primary" to "id") },
@@ -393,6 +395,16 @@ class SuperwallFacadeTest {
     fun configureDoesNotWireExperimentalDeviceVariablesByDefault() {
         Superwall.configure("pk_test")
         assertTrue(fake.enableExperimentalDeviceVariablesCalls.isEmpty())
+    }
+
+    @Test
+    fun unloadPaywallsForwardsToTheBridge() {
+        Superwall.configure("pk_test")
+        Superwall.unloadPaywalls(setOf("a", "b"))
+        Superwall.unloadAllPaywalls()
+        assertEquals(setOf("a", "b"), fake.lastUnloadedPlacements)
+        assertTrue("unloadPaywallsForPlacements" in fake.calls)
+        assertTrue("unloadAllPaywalls" in fake.calls)
     }
 
     // ---- Streams: seeding, attach transition, no duplicate attach -----------------

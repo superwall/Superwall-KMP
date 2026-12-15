@@ -482,6 +482,17 @@ internal class FakeBridge : SuperwallBridge {
         lastPreloadedPlacements = placementNames
     }
 
+    var lastUnloadedPlacements: Set<String>? = null
+
+    override fun unloadPaywallsForPlacements(placementNames: Set<String>) {
+        calls += "unloadPaywallsForPlacements"
+        lastUnloadedPlacements = placementNames
+    }
+
+    override fun unloadAllPaywalls() {
+        calls += "unloadAllPaywalls"
+    }
+
     var lastHandledDeepLink: String? = null
 
     override fun handleDeepLink(url: String): Boolean {

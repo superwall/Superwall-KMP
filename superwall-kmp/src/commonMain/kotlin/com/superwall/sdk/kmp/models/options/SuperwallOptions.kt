@@ -73,6 +73,15 @@ public data class SuperwallOptions(
      */
     val maxConfigRetryCount: Int = 6,
     /**
+     * Derives `user.seed` from the ID passed to `Superwall.identify`, so the
+     * same user ID always gets the same seed (0 to 99). Defaults to `false`,
+     * which derives it only if Superwall has turned this on for your app.
+     * Anonymous users keep their random seed until identified, and users who
+     * are already identified keep their current seed. iOS only; superwall-android
+     * has no such option and ignores it.
+     */
+    val enableUserIdSeed: Boolean = false,
+    /**
      * Enable mock review functionality. Defaults to `false`. Android only.
      */
     val useMockReviews: Boolean = false,
@@ -149,8 +158,8 @@ public sealed interface DevServer {
 /**
  * A network environment other than the ones [NetworkEnvironment] names.
  *
- * iOS builds the address from [scheme], [baseHost] and [port] and uses
- * Superwall's developer collector whatever [collectorHost] says. Android uses
+ * iOS builds the address from [scheme], [baseHost] and [port] and sends
+ * events to that same address, whatever [collectorHost] says. Android uses
  * [baseHost] with [port] and [collectorHost], always over HTTPS:
  * superwall-android ignores [scheme].
  */

@@ -782,6 +782,12 @@ internal class AndroidSuperwallBridge : SuperwallBridge {
 
     override fun getLatestPaywallInfo(): PaywallInfo? = NativeSuperwall.instance.latestPaywallInfo?.toKmp()
 
+    /** superwall-android has no way to unload paywalls: a no-op here. */
+    override fun unloadPaywallsForPlacements(placementNames: Set<String>) {}
+
+    /** superwall-android has no way to unload paywalls: a no-op here. */
+    override fun unloadAllPaywalls() {}
+
     override fun preloadAllPaywalls() {
         NativeSuperwall.instance.preloadAllPaywalls()
     }

@@ -62,7 +62,7 @@ public enum SWBTransactionBackgroundView: Int {
   case none = 1
 }
 
-/// Mirror of SuperwallKit.LogScope (all 26 cases of 4.19.1).
+/// Mirror of SuperwallKit.LogScope (all 26 cases of 4.20.0).
 @objc(SWBLogScope)
 public enum SWBLogScope: Int {
   case localizationManager = 0
@@ -250,6 +250,8 @@ public final class SWBSuperwallOptions: NSObject {
   @objc public var shouldBypassAppTransactionCheck: NSNumber?
   /// iOS-only option.
   @objc public var maxConfigRetryCount: NSNumber?
+  /// iOS-only option (SuperwallKit 4.20.0+).
+  @objc public var enableUserIdSeed: NSNumber?
   /// iOS-only option. Wraps SuperwallOptions.StoreKitVersion.rawValue
   /// (0 = storeKit1, 1 = storeKit2); nil = SuperwallKit's choice.
   @objc public var storeKitVersion: NSNumber?
@@ -380,6 +382,9 @@ public final class SWBSuperwallOptions: NSObject {
     }
     if let value = enableExperimentalDeviceVariables {
       options.enableExperimentalDeviceVariables = value.boolValue
+    }
+    if let value = enableUserIdSeed {
+      options.enableUserIdSeed = value.boolValue
     }
     if let value = testModeBehavior,
       let behavior = SWBTestModeBehavior(rawValue: value.intValue) {
@@ -982,6 +987,17 @@ public final class SWBSuperwallBridge: NSObject {
   /// Preloads paywalls for the given placement names.
   @objc public func preloadPaywalls(placements: [String]) {
     Superwall.shared.preloadPaywalls(forPlacements: Set(placements))
+  }
+
+  /// Unloads the preloaded paywalls of the given placement names. A paywall
+  /// on screen stays loaded.
+  @objc public func unloadPaywalls(placements: [String]) {
+    Superwall.shared.unloadPaywalls(forPlacements: Set(placements))
+  }
+
+  /// Unloads every preloaded paywall. A paywall on screen stays loaded.
+  @objc public func unloadAllPaywalls() {
+    Superwall.shared.unloadAllPaywalls()
   }
 
   /// Shows/hides the paywall's transaction spinner.

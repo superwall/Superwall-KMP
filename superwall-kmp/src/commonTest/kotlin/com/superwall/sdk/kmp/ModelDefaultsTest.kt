@@ -238,6 +238,7 @@ class ModelDefaultsTest {
         assertTrue(options.localResources.isEmpty())
         assertNull(options.devServer)
         assertNull(options.customNetworkEnvironment)
+        assertFalse(options.enableUserIdSeed)
         assertEquals("https", CustomNetworkEnvironment(baseHost = "api.example.com").scheme)
     }
 

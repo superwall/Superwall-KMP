@@ -6,8 +6,8 @@ package com.superwall.sdk.kmp.models.options
 public data class Logging(
     /**
      * The minimum log level to print to the console. `null`, the default,
-     * leaves each native SDK's own default in place: [LogLevel.INFO] on iOS
-     * and [LogLevel.WARN] on Android.
+     * leaves each native SDK's own default in place, which is [LogLevel.WARN]
+     * on both iOS and Android.
      */
     val level: LogLevel? = null,
     /** The scope of logs to print to the console. Defaults to [LogScope.ALL]. */

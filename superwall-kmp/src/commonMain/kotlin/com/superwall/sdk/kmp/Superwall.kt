@@ -737,6 +737,32 @@ public object Superwall {
     }
 
     /**
+     * Unloads the preloaded paywalls of the given placement names, freeing the
+     * memory they use. An unloaded paywall loads again the next time it's
+     * preloaded or presented, and a paywall that's on screen stays loaded.
+     * While `SuperwallOptions.paywalls.shouldPreload` is `true`, the SDK
+     * preloads them again by itself, such as when the config refreshes.
+     *
+     * iOS only: superwall-android has no way to unload paywalls, so this does
+     * nothing on Android.
+     *
+     * @param placementNames The placement names whose paywalls to unload.
+     */
+    public fun unloadPaywalls(placementNames: Set<String>) {
+        requireConfigured().unloadPaywallsForPlacements(placementNames)
+    }
+
+    /**
+     * Unloads every preloaded paywall, freeing the memory they use. A paywall
+     * that's on screen stays loaded. See [unloadPaywalls].
+     *
+     * iOS only: does nothing on Android.
+     */
+    public fun unloadAllPaywalls() {
+        requireConfigured().unloadAllPaywalls()
+    }
+
+    /**
      * Toggles the loading spinner on the currently presented paywall.
      *
      * @param isHidden `true` hides the spinner; `false` shows it.

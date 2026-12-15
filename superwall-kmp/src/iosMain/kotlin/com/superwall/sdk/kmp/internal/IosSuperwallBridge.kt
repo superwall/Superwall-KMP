@@ -561,6 +561,14 @@ internal class IosSuperwallBridge : SuperwallBridge {
         swb.preloadPaywallsWithPlacements(placementNames.toList())
     }
 
+    override fun unloadPaywallsForPlacements(placementNames: Set<String>) {
+        swb.unloadPaywallsWithPlacements(placementNames.toList())
+    }
+
+    override fun unloadAllPaywalls() {
+        swb.unloadAllPaywalls()
+    }
+
     override fun handleDeepLink(url: String): Boolean = swb.handleDeepLink(url)
 
     override fun togglePaywallSpinner(isHidden: Boolean) {

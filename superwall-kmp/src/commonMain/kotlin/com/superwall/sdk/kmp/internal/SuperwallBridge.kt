@@ -463,6 +463,12 @@ internal interface SuperwallBridge {
     /** Preloads the paywalls the user may see for the given placement names. */
     fun preloadPaywallsForPlacements(placementNames: Set<String>)
 
+    /** Unloads the preloaded paywalls of the given placement names. iOS only. */
+    fun unloadPaywallsForPlacements(placementNames: Set<String>)
+
+    /** Unloads every preloaded paywall. iOS only. */
+    fun unloadAllPaywalls()
+
     /**
      * Handles [url] as a deep link for previewing paywalls or redeeming web
      * codes. Callable before configure on both natives (guard-exempt in the
