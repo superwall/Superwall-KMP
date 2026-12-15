@@ -23,7 +23,7 @@ let package = Package(
   dependencies: [
     // Exact pin — consumers must not be able to drift SuperwallKit independently
     // of the bridge.
-    .package(url: "https://github.com/superwall/Superwall-iOS", exact: "4.19.1")
+    .package(url: "https://github.com/superwall/Superwall-iOS", exact: "4.20.0")
   ],
   targets: [
     .target(
