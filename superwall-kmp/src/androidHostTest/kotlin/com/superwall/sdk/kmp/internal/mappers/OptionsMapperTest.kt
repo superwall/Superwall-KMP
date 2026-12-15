@@ -54,6 +54,8 @@ class OptionsMapperTest {
                 testModeBehavior = TestModeBehavior.ALWAYS,
                 shouldObservePurchases = true,
                 useMockReviews = true,
+                maxConfigRetryCount = 2,
+                enableUserIdSeed = true,
             )
 
         val native = common.toNative()
@@ -67,6 +69,8 @@ class OptionsMapperTest {
         assertEquals(NativeTestModeBehavior.ALWAYS, native.testModeBehavior)
         assertEquals(true, native.shouldObservePurchases)
         assertEquals(true, native.useMockReviews)
+        assertEquals(2, native.maxConfigRetryCount)
+        assertEquals(true, native.enableUserIdSeed)
         assertEquals(NativeLogLevel.error, native.logging.level)
         assertEquals(setOf(NativeLogScope.network), native.logging.scopes.toSet())
     }
@@ -84,6 +88,22 @@ class OptionsMapperTest {
         assertEquals(NativeTestModeBehavior.AUTOMATIC, native.testModeBehavior)
         assertEquals(false, native.shouldObservePurchases)
         assertEquals(false, native.useMockReviews)
+        assertEquals(6, native.maxConfigRetryCount)
+        assertEquals(false, native.enableUserIdSeed)
+    }
+
+    @Test
+    fun maxConfigRetryCount_negativeIsClampedToZeroNatively() {
+        assertEquals(0, SuperwallOptions(maxConfigRetryCount = -1).toNative().maxConfigRetryCount)
+    }
+
+    @Test
+    fun paywallOptions_shouldShowWebRestorationAlert_mapsToNative() {
+        assertEquals(true, PaywallOptions().toNative().shouldShowWebRestorationAlert)
+        assertEquals(
+            false,
+            PaywallOptions(shouldShowWebRestorationAlert = false).toNative().shouldShowWebRestorationAlert,
+        )
     }
 
     @Test
@@ -278,11 +298,24 @@ class OptionsMapperTest {
             ).toNative().networkEnvironment
         val api = NativeApi(environment)
 
+        // superwall-android 2.12.0 adds the port itself, so the hosts stay bare.
         assertTrue(environment is NativeSuperwallOptions.NetworkEnvironment.Custom)
-        assertEquals("api.example.com:8443", api.base.host)
+        assertEquals("api.example.com", api.base.host)
+        assertEquals(8443, api.base.port)
         assertEquals("events.example.com", api.collector.host)
-        assertEquals("https", environment.scheme)
-        assertEquals(8443, environment.port)
+        assertEquals(8443, api.collector.port)
+        assertEquals("https", api.base.scheme)
+    }
+
+    @Test
+    fun customNetworkEnvironment_schemeReachesTheNativeApi() {
+        val environment =
+            SuperwallOptions(
+                customNetworkEnvironment = CustomNetworkEnvironment(baseHost = "10.0.2.2", scheme = "http", port = 9000),
+            ).toNative().networkEnvironment
+
+        assertEquals("http", NativeApi(environment).base.scheme)
+        assertEquals("http", NativeApi(environment).collector.scheme)
     }
 
     @Test

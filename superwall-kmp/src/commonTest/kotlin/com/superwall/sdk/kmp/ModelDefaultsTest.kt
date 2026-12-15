@@ -77,6 +77,18 @@ class ModelDefaultsTest {
     }
 
     @Test
+    fun subscriptionStatusIsNotActiveWhenEveryEntitlementIsInactive() {
+        // Matches superwall-android 2.12.0 and SuperwallKit.
+        assertFalse(SubscriptionStatus.Active(emptySet()).isActive)
+        assertFalse(SubscriptionStatus.Active(setOf(Entitlement(id = "pro", isActive = false))).isActive)
+        assertTrue(
+            SubscriptionStatus
+                .Active(setOf(Entitlement(id = "old", isActive = false), Entitlement(id = "pro")))
+                .isActive,
+        )
+    }
+
+    @Test
     fun subscriptionStatusActiveCarriesEntitlements() {
         val entitlements = setOf(Entitlement(id = "pro"), Entitlement(id = "plus"))
         val status: SubscriptionStatus = SubscriptionStatus.Active(entitlements)

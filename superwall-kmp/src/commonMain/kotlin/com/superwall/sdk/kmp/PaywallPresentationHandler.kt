@@ -18,7 +18,7 @@ public class PaywallPresentationHandler {
     /** The closure invoked when the paywall is presented. */
     internal var onPresentHandler: ((PaywallInfo) -> Unit)? = null
 
-    /** The closure invoked when the paywall is about to be dismissed (iOS only). */
+    /** The closure invoked when the paywall is about to be dismissed. */
     internal var onWillDismissHandler: ((PaywallInfo, PaywallResult) -> Unit)? = null
 
     /** The closure invoked when the paywall is dismissed. */
@@ -46,8 +46,6 @@ public class PaywallPresentationHandler {
      * Sets the closure that's called when the paywall is about to be
      * dismissed, before [onDismiss].
      *
-     * @platform iOS — superwall-android has no such callback, so it is never
-     * called on Android.
      * @param block Receives the [PaywallInfo] of the paywall and the
      * [PaywallResult] it is being dismissed with.
      */

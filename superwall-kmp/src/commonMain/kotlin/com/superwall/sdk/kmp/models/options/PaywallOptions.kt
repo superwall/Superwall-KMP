@@ -49,7 +49,8 @@ public data class PaywallOptions(
     /**
      * Shows an alert asking the user if they'd like to try to restore on the
      * web, if you have added web checkout on the Superwall dashboard.
-     * Defaults to `true`. iOS only; has no effect on Android.
+     * Defaults to `true`. It's shown when a restore from a paywall succeeds
+     * without restoring what the paywall offers.
      */
     val shouldShowWebRestorationAlert: Boolean = true,
     /**

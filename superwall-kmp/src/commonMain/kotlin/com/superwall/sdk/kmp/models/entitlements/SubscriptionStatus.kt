@@ -17,6 +17,11 @@ public sealed interface SubscriptionStatus {
     /** The subscription status is unknown, e.g. before the SDK has determined it. */
     public data object Unknown : SubscriptionStatus
 
-    /** A convenience boolean indicating whether the subscription status is [Active]. */
-    public val isActive: Boolean get() = this is Active
+    /**
+     * Whether the user has access: `true` only for [Active] with at least one
+     * entitlement whose [Entitlement.isActive] is `true`. Both native SDKs
+     * define it this way (superwall-android since 2.12.0), so an [Active]
+     * status whose entitlements are all inactive is not active.
+     */
+    public val isActive: Boolean get() = this is Active && entitlements.any { it.isActive }
 }

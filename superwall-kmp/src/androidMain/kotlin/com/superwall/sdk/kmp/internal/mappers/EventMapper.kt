@@ -21,7 +21,7 @@ import com.superwall.sdk.store.transactions.TransactionError as NativeTransactio
  *
  * Port of the Flutter host's `EventMapper.toPigeonEventInfo`
  * (utils/EventMapper.kt) covering EVERY public case of superwall-android
- * 2.10.2's `SuperwallEvent`, with these deliberate deltas:
+ * 2.12.0's `SuperwallEvent`, with these deliberate deltas:
  *
  * - `PaywallWebviewLoadFail` no longer stringifies a null `WebviewError` into
  *   `"null"` — it maps to a null error.
@@ -39,8 +39,9 @@ import com.superwall.sdk.store.transactions.TransactionError as NativeTransactio
  * `attributionMatch`, `transactionProductId`), plus the Android-only `url`
  * (resource load failures) and `duration` (shimmer view completion).
  *
- * Only the SDK-internal events (`ErrorThrown`, `ExpressionResult`) and any
- * case newer than this SDK version reach the fallback:
+ * Only the SDK-internal events (`ErrorThrown`, `ExpressionResult`, which
+ * superwall-android 2.12.0 no longer hands to the delegate) and any case newer
+ * than this SDK version reach the fallback:
  * [EventType.CUSTOM_PLACEMENT] with `name = rawName` and
  * `params["rawEventType"] = rawName` — degrade, never crash.
  */
@@ -421,6 +422,36 @@ internal fun NativeSuperwallEventInfo.toKmp(): SuperwallEventInfo {
                 pageViewData = event.data.toKmp(),
                 params = params.with("pageViewData" to event.data.toParamsMap()),
             )
+        is NativeSuperwallEvent.StripeCheckoutStart ->
+            SuperwallEventInfo(
+                eventType = EventType.STRIPE_CHECKOUT_START,
+                paywallInfo = event.paywallInfo.toKmp(),
+                params = params,
+            )
+        is NativeSuperwallEvent.StripeCheckoutSubmit ->
+            SuperwallEventInfo(
+                eventType = EventType.STRIPE_CHECKOUT_SUBMIT,
+                paywallInfo = event.paywallInfo.toKmp(),
+                params = params,
+            )
+        is NativeSuperwallEvent.StripeCheckoutComplete ->
+            SuperwallEventInfo(
+                eventType = EventType.STRIPE_CHECKOUT_COMPLETE,
+                paywallInfo = event.paywallInfo.toKmp(),
+                params = params,
+            )
+        is NativeSuperwallEvent.StripeCheckoutFail ->
+            SuperwallEventInfo(
+                eventType = EventType.STRIPE_CHECKOUT_FAIL,
+                paywallInfo = event.paywallInfo.toKmp(),
+                params = params,
+            )
+        is NativeSuperwallEvent.TeleportOpen ->
+            SuperwallEventInfo(
+                eventType = EventType.TELEPORT_OPEN,
+                paywallInfo = event.paywallInfo.toKmp(),
+                params = params,
+            )
         is NativeSuperwallEvent.AttributionMatch ->
             SuperwallEventInfo(
                 eventType = EventType.ATTRIBUTION_MATCH,
@@ -481,7 +512,7 @@ internal fun NativeSuperwallEventInfo.toKmp(): SuperwallEventInfo {
                 params = params,
             )
         // The SDK-internal events (ErrorThrown, ExpressionResult) and any case
-        // newer than superwall-android 2.10.2: Flutter-host fallback shape, with
+        // newer than superwall-android 2.12.0: Flutter-host fallback shape, with
         // the raw name also under params["rawEventType"] as on iOS.
         else ->
             SuperwallEventInfo(
