@@ -895,6 +895,9 @@ internal class AndroidSuperwallBridge : SuperwallBridge {
         NativeSuperwall.instance.setPushToken(token)
     }
 
+    /** An APNs token means nothing to superwall-android (FCM only): a no-op here. */
+    override fun setPushToken(deviceToken: ByteArray) {}
+
     override fun setNotificationsEnabled(enabled: Boolean) {
         if (enabled) {
             NativeSuperwall.instance.optInToNotifications()

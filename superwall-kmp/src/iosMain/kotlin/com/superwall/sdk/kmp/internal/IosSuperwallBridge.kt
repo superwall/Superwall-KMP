@@ -67,7 +67,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
 import platform.Foundation.NSNull
+import platform.Foundation.create
+import platform.UserNotifications.UNNotificationResponse
 import platform.Foundation.NSNumber
 
 /**
@@ -647,14 +652,30 @@ internal class IosSuperwallBridge : SuperwallBridge {
         swb.cancelAllScheduledNotifications()
     }
 
-    // Push tokens and notification opens are reported by superwall-android
-    // only; SuperwallKit has no counterpart, so these are documented no-ops.
+    // SuperwallKit (4.20.1+) takes the APNs token as Data and the opened
+    // notification as a UNNotificationResponse, not superwall-android's FCM
+    // token string and data map, so those two overloads are no-ops here.
 
     override fun setPushToken(token: String) {}
 
-    override fun setNotificationsEnabled(enabled: Boolean) {}
+    override fun setPushToken(deviceToken: ByteArray) {
+        swb.setPushToken(deviceToken.toNSData())
+    }
+
+    override fun setNotificationsEnabled(enabled: Boolean) {
+        if (enabled) {
+            swb.optInToNotifications()
+        } else {
+            swb.optOutOfNotifications()
+        }
+    }
 
     override fun handleNotificationOpen(data: Map<String, String>) {}
+
+    /** Backs the iOS-only `Superwall.handleNotificationResponse` accessor. */
+    fun handleNotificationResponse(response: UNNotificationResponse) {
+        swb.handleNotificationResponse(response)
+    }
 
     override fun enableExperimentalDeviceVariables(enabled: Boolean) {
         // The SWB facade exposes no post-configure toggle: on iOS the option is
@@ -722,4 +743,11 @@ internal class IosSuperwallBridge : SuperwallBridge {
             println("[Superwall] $message")
         }
     }
+}
+
+@OptIn(kotlinx.cinterop.BetaInteropApi::class)
+private fun ByteArray.toNSData(): NSData {
+    // addressOf(0) needs an element to point at, so an empty array is built directly.
+    if (isEmpty()) return NSData()
+    return usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
 }

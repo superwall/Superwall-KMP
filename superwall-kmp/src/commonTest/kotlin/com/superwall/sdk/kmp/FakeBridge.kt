@@ -589,6 +589,13 @@ internal class FakeBridge : SuperwallBridge {
         lastPushToken = token
     }
 
+    var lastApnsPushToken: ByteArray? = null
+
+    override fun setPushToken(deviceToken: ByteArray) {
+        calls += "setApnsPushToken"
+        lastApnsPushToken = deviceToken
+    }
+
     val notificationsEnabledCalls: MutableList<Boolean> = mutableListOf()
 
     override fun setNotificationsEnabled(enabled: Boolean) {

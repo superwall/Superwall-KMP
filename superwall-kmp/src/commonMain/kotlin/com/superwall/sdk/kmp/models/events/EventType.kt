@@ -162,6 +162,16 @@ public enum class EventType {
     /** All assignments were confirmed. */
     CONFIRM_ALL_ASSIGNMENTS,
 
+    /**
+     * The user's variant for each experiment in the configuration was chosen:
+     * each time the configuration loads, when the user resets, and when the
+     * variants saved for an identified user replace the ones chosen on the
+     * device (iOS only). [SuperwallEventInfo.params] has `assignments`, the
+     * list as a JSON string, `assignment_count`, and, when known,
+     * `app_transaction_id`, `app_install_date` and `first_seen_date`.
+     */
+    EXPERIMENT_ASSIGNMENTS,
+
     /** The configuration failed to load. */
     CONFIG_FAIL,
 

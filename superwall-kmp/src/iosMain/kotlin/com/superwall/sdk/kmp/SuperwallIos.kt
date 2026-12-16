@@ -8,6 +8,7 @@ import com.superwall.sdk.kmp.models.customercenter.CustomerCenterConfiguration
 import platform.GameController.GCControllerElement
 import platform.GameController.GCExtendedGamepad
 import platform.UIKit.UIViewController
+import platform.UserNotifications.UNNotificationResponse
 
 // ---------------------------------------------------------------------------
 // The iOS-only part of the public API: the few members whose native
@@ -85,3 +86,20 @@ public fun Superwall.customerCenterViewController(
     embedded: Boolean = false,
     delegate: CustomerCenterDelegate? = null,
 ): UIViewController = iosBridge().customerCenterViewController(configuration, embedded, delegate)
+
+/**
+ * Tells Superwall the user opened a notification, so it can measure the push
+ * notifications it sends. Call it from your `UNUserNotificationCenterDelegate`'s
+ * `userNotificationCenter(_:didReceive:)`. Notifications Superwall didn't send
+ * are ignored, so you can pass every response in, and dismissals aren't
+ * counted as opens.
+ *
+ * The iOS counterpart of [Superwall.handleNotificationOpen]. Register the
+ * device's token with [Superwall.setPushToken] first.
+ *
+ * @param response The user's response to the notification.
+ */
+@Suppress("UnusedReceiverParameter")
+public fun Superwall.handleNotificationResponse(response: UNNotificationResponse) {
+    iosBridge().handleNotificationResponse(response)
+}

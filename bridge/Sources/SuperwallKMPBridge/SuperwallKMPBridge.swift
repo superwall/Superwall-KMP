@@ -62,7 +62,7 @@ public enum SWBTransactionBackgroundView: Int {
   case none = 1
 }
 
-/// Mirror of SuperwallKit.LogScope (all 26 cases of 4.20.0).
+/// Mirror of SuperwallKit.LogScope (all 26 cases of 4.20.1).
 @objc(SWBLogScope)
 public enum SWBLogScope: Int {
   case localizationManager = 0
@@ -1011,6 +1011,34 @@ public final class SWBSuperwallBridge: NSObject {
   @objc public func handleDeepLink(_ url: String) -> Bool {
     guard let url = URL(string: url) else { return false }
     return Superwall.handleDeepLink(url)
+  }
+
+  // MARK: Push notifications
+
+  /// Registers the device's APNs token. The native entry points here are
+  /// static and would hold a pre-configure call until configure, but the
+  /// Kotlin façade guards them like the rest of the API.
+  @objc public func setPushToken(_ deviceToken: Data) {
+    Superwall.setPushToken(deviceToken)
+  }
+
+  /// Stops Superwall push notifications to this device; remembered across
+  /// launches.
+  @objc public func optOutOfNotifications() {
+    Superwall.optOutOfNotifications()
+  }
+
+  /// Undoes `optOutOfNotifications`.
+  @objc public func optInToNotifications() {
+    Superwall.optInToNotifications()
+  }
+
+  /// Counts an open of a notification Superwall sent. Takes the
+  /// UNNotificationResponse as `AnyObject` (see
+  /// SWBEmbeddedPaywall.viewController); anything else is ignored.
+  @objc public func handleNotificationResponse(_ response: AnyObject) {
+    guard let response = response as? UNNotificationResponse else { return }
+    Superwall.handleNotificationResponse(response)
   }
 
   /// Per-paywall product override mapping (product name → product id), or nil.

@@ -531,9 +531,12 @@ internal interface SuperwallBridge {
     /** Reports the app's FCM registration token. Android only; a no-op on iOS. */
     fun setPushToken(token: String)
 
+    /** Reports the device's APNs token. iOS only; a no-op on Android. */
+    fun setPushToken(deviceToken: ByteArray)
+
     /**
      * Opts the device out of ([enabled] `false`) or back into Superwall push
-     * notifications. Android only; a no-op on iOS.
+     * notifications.
      */
     fun setNotificationsEnabled(enabled: Boolean)
 

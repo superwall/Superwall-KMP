@@ -121,7 +121,8 @@ the prebuilt binary and the transitively resolved SuperwallKit cannot drift.
   (iOS `UIViewController`). The rest of the list is short and should stay so:
   `androidSetup(Application)`, the Play Billing overloads of `observePurchase*`,
   `dispatchKeyEvent` / `dispatchMotionEvent`, and on iOS `gamepadValueChanged`,
-  `presentedViewController` and `customerCenterViewController`. Don't use the
+  `presentedViewController`, `customerCenterViewController` and
+  `handleNotificationResponse` (takes a `UNNotificationResponse`). Don't use the
   exception for anything a common type can express.
 - Event/enum mappers are exhaustive by design — an unmapped native case falling
   through to a params-fallback is a bug, and there are tests that assert this.

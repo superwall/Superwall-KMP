@@ -335,6 +335,7 @@ final class EnvelopeConstructionTests: XCTestCase {
       (.configRefresh, .configRefresh),
       (.configAttributes, .configAttributes),
       (.confirmAllAssignments, .confirmAllAssignments),
+      (.experimentAssignments, .experimentAssignments),
       (.configFail, .configFail),
       (.adServicesTokenRequestStart, .adServicesTokenRequestStart),
       (.shimmerViewStart, .shimmerViewStart),

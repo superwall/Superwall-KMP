@@ -315,7 +315,7 @@ public enum SWBPaywallPresentationRequestStatusReasonCase: Int {
   case subscriptionStatusTimeout = 8
 }
 
-/// Mirror of SuperwallKit.IntegrationAttribute (all 24 cases of 4.20.0).
+/// Mirror of SuperwallKit.IntegrationAttribute (all 24 cases of 4.20.1).
 @objc(SWBIntegrationAttribute)
 public enum SWBIntegrationAttribute: Int {
   case adjustId = 0
