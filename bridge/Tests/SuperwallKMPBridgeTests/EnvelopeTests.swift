@@ -335,6 +335,7 @@ final class EnvelopeConstructionTests: XCTestCase {
       (.configRefresh, .configRefresh),
       (.configAttributes, .configAttributes),
       (.confirmAllAssignments, .confirmAllAssignments),
+      (.experimentAssignments, .experimentAssignments),
       (.configFail, .configFail),
       (.adServicesTokenRequestStart, .adServicesTokenRequestStart),
       (.shimmerViewStart, .shimmerViewStart),
@@ -435,12 +436,14 @@ final class OptionsMappingTests: XCTestCase {
       mapped.enableExperimentalDeviceVariables,
       defaults.enableExperimentalDeviceVariables
     )
+    XCTAssertEqual(mapped.enableUserIdSeed, defaults.enableUserIdSeed)
   }
 
   func testSetFieldsReachNativeOptions() {
     let options = SWBSuperwallOptions()
     options.enableExperimentalDeviceVariables = NSNumber(value: true)
     options.maxConfigRetryCount = NSNumber(value: 2)
+    options.enableUserIdSeed = NSNumber(value: true)
     options.testModeBehavior = NSNumber(value: SWBTestModeBehavior.never.rawValue)
     options.networkEnvironment = NSNumber(value: SWBNetworkEnvironment.developer.rawValue)
     options.localeIdentifier = "en_GB"
@@ -463,6 +466,7 @@ final class OptionsMappingTests: XCTestCase {
     let native = options.native
     XCTAssertTrue(native.enableExperimentalDeviceVariables)
     XCTAssertEqual(native.maxConfigRetryCount, 2)
+    XCTAssertTrue(native.enableUserIdSeed)
     XCTAssertEqual(native.testModeBehavior, .never)
     XCTAssertEqual(native.localeIdentifier, "en_GB")
     XCTAssertFalse(native.paywalls.shouldPreload)

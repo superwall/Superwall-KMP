@@ -737,6 +737,32 @@ public object Superwall {
     }
 
     /**
+     * Unloads the preloaded paywalls of the given placement names, freeing the
+     * memory they use. An unloaded paywall loads again the next time it's
+     * preloaded or presented, and a paywall that's on screen stays loaded.
+     * While `SuperwallOptions.paywalls.shouldPreload` is `true`, the SDK
+     * preloads them again by itself, such as when the config refreshes.
+     *
+     * iOS only: superwall-android has no way to unload paywalls, so this does
+     * nothing on Android.
+     *
+     * @param placementNames The placement names whose paywalls to unload.
+     */
+    public fun unloadPaywalls(placementNames: Set<String>) {
+        requireConfigured().unloadPaywallsForPlacements(placementNames)
+    }
+
+    /**
+     * Unloads every preloaded paywall, freeing the memory they use. A paywall
+     * that's on screen stays loaded. See [unloadPaywalls].
+     *
+     * iOS only: does nothing on Android.
+     */
+    public fun unloadAllPaywalls() {
+        requireConfigured().unloadAllPaywalls()
+    }
+
+    /**
      * Toggles the loading spinner on the currently presented paywall.
      *
      * @param isHidden `true` hides the spinner; `false` shows it.
@@ -896,7 +922,7 @@ public object Superwall {
      * changes. The SDK has no Firebase dependency and doesn't ask for
      * notification permission itself.
      *
-     * @platform Android — a no-op on iOS.
+     * @platform Android — a no-op on iOS; use the `ByteArray` overload there.
      * @param token The FCM registration token.
      */
     public fun setPushToken(token: String) {
@@ -904,11 +930,26 @@ public object Superwall {
     }
 
     /**
+     * Reports the device's APNs token, so Superwall can send push
+     * notifications to it. Call it from
+     * `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)`; it's
+     * safe to call on every launch, as an unchanged token isn't sent again.
+     * The SDK doesn't swizzle the app delegate, ask for notification
+     * permission or register for remote notifications itself.
+     *
+     * @platform iOS — a no-op on Android; use the `String` overload there.
+     * @param deviceToken The bytes of the APNs device token.
+     */
+    public fun setPushToken(deviceToken: ByteArray) {
+        requireConfigured().setPushToken(deviceToken)
+    }
+
+    /**
      * Stops Superwall sending push notifications to this device. Remembered
      * across launches, [reset] and [identify] until [optInToNotifications]. It
-     * doesn't change the system notification permission.
-     *
-     * @platform Android — a no-op on iOS.
+     * doesn't change the system notification permission. On iOS, Superwall is
+     * told even while [eventTrackingBehavior] is `NONE`, if the device's token
+     * was sent to it before.
      */
     public fun optOutOfNotifications() {
         requireConfigured().setNotificationsEnabled(false)
@@ -917,8 +958,6 @@ public object Superwall {
     /**
      * Lets Superwall send push notifications to this device again after
      * [optOutOfNotifications]. Devices are opted in by default.
-     *
-     * @platform Android — a no-op on iOS.
      */
     public fun optInToNotifications() {
         requireConfigured().setNotificationsEnabled(true)
@@ -930,7 +969,8 @@ public object Superwall {
      * delivered. Notifications Superwall didn't send are ignored, so every
      * tapped notification's data can be passed in.
      *
-     * @platform Android — a no-op on iOS.
+     * @platform Android — a no-op on iOS, where the iOS-only
+     * `Superwall.handleNotificationResponse` takes the `UNNotificationResponse`.
      * @param data The notification's FCM data.
      */
     public fun handleNotificationOpen(data: Map<String, String>) {

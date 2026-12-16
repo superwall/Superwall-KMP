@@ -39,7 +39,7 @@ import com.superwall.sdk.paywall.presentation.PaywallPresentationHandler as Nati
  *
  * Unlike [DelegateAdapter], this adapter KEEPS its main-thread guarantee.
  * These closures gate UI — `feature` is where the app navigates or unlocks
- * content, and `onPresent`/`onDismiss` bracket it — and they fire a handful of
+ * content, and `onPresent`/`onWillDismiss`/`onDismiss` bracket it — and they fire a handful of
  * times per presentation, not hundreds of times per `register`, so there is
  * nothing worth reclaiming. It is also free in practice: superwall-android
  * collects its `PaywallState` publisher on `CoroutineScope(Dispatchers.Main)`
@@ -60,6 +60,11 @@ internal class PresentationHandlerAdapter(
             NativePaywallPresentationHandler().apply {
                 onPresent { info ->
                     dispatch("onPresent") { common.onPresentHandler?.invoke(info.toKmp()) }
+                }
+                onWillDismiss { info, result ->
+                    dispatch("onWillDismiss") {
+                        common.onWillDismissHandler?.invoke(info.toKmp(), result.toKmp())
+                    }
                 }
                 onDismiss { info, result ->
                     dispatch("onDismiss") {

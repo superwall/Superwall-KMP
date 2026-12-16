@@ -92,7 +92,7 @@ internal fun SuperwallOptions.toSWB(): SWBSuperwallOptions {
     options.setPaywalls(paywalls.toSWB())
     options.setNetworkEnvironment(NSNumber(long = networkEnvironment.toSWBRaw()))
     // SuperwallKit's custom environment is one "scheme://host[:port]" string;
-    // it has no setting for the collector host.
+    // it has no setting for the collector host and sends events to that domain.
     customNetworkEnvironment?.let { custom ->
         val port = custom.port?.let { ":$it" } ?: ""
         options.setCustomNetworkEnvironmentDomain("${custom.scheme}://${custom.baseHost}$port")
@@ -124,6 +124,7 @@ internal fun SuperwallOptions.toSWB(): SWBSuperwallOptions {
     options.setShouldObservePurchases(NSNumber(bool = shouldObservePurchases))
     options.setShouldBypassAppTransactionCheck(NSNumber(bool = shouldBypassAppTransactionCheck))
     options.setMaxConfigRetryCount(NSNumber(int = maxConfigRetryCount))
+    options.setEnableUserIdSeed(NSNumber(bool = enableUserIdSeed))
     storeKitVersion?.let { version ->
         options.setStoreKitVersion(
             NSNumber(
@@ -136,7 +137,7 @@ internal fun SuperwallOptions.toSWB(): SWBSuperwallOptions {
     }
     options.setLogging(
         SWBLoggingOptions().also { swbLogging ->
-            // Unset keeps SuperwallKit's own default (info).
+            // Unset keeps SuperwallKit's own default (warn).
             logging.level?.let { swbLogging.setLevel(NSNumber(long = logLevelToSWB(it))) }
             // Android-only scopes have no SuperwallKit counterpart and are left
             // out; when that leaves none, the native default scopes stay.

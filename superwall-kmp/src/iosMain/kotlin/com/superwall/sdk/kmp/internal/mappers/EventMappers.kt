@@ -29,6 +29,7 @@ import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeConfigAttributes
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeConfigFail
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeConfigRefresh
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeConfirmAllAssignments
+import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeExperimentAssignments
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeCustomPlacement
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeCustomerCenterAction
 import com.superwall.sdk.kmp.internal.ios.interop.SWBEventTypeCustomerCenterClose
@@ -114,7 +115,7 @@ import platform.Foundation.NSNumber
 
 /**
  * Maps the typed `SWBEventEnvelope` — the Swift bridge's destructuring of all
- * 87 SuperwallKit 4.19.1 event cases — into the common [SuperwallEventInfo].
+ * 88 SuperwallKit 4.20.1 event cases — into the common [SuperwallEventInfo].
  *
  * The envelope is flat and sparse, so the payload copy is uniform; only the
  * event-type discriminator needs a mapping. Fidelity notes:
@@ -299,6 +300,7 @@ internal fun eventTypeFromSWB(value: SWBEventType): EventType? =
         SWBEventTypeCustomPlacement -> EventType.CUSTOM_PLACEMENT
         SWBEventTypeConfigAttributes -> EventType.CONFIG_ATTRIBUTES
         SWBEventTypeConfirmAllAssignments -> EventType.CONFIRM_ALL_ASSIGNMENTS
+        SWBEventTypeExperimentAssignments -> EventType.EXPERIMENT_ASSIGNMENTS
         SWBEventTypeConfigFail -> EventType.CONFIG_FAIL
         SWBEventTypeAdServicesTokenRequestStart -> EventType.AD_SERVICES_TOKEN_REQUEST_START
         SWBEventTypeAdServicesTokenRequestFail -> EventType.AD_SERVICES_TOKEN_REQUEST_FAIL

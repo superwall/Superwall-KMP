@@ -72,7 +72,7 @@ import com.superwall.sdk.web.openRestoreOnWeb as nativeOpenRestoreOnWeb
 /**
  * The Android [SuperwallBridge]: a port of the Flutter plugin's
  * `SuperwallHost.kt` minus all Pigeon transport, calling superwall-android
- * directly (written against 2.7.11, now compiled against 2.11.0).
+ * directly (written against 2.7.11, now compiled against 2.12.0).
  *
  * Deliberate fixes over the Flutter host
  * - `configure`'s completion forwards the REAL native `Result<Unit>` instead
@@ -782,6 +782,12 @@ internal class AndroidSuperwallBridge : SuperwallBridge {
 
     override fun getLatestPaywallInfo(): PaywallInfo? = NativeSuperwall.instance.latestPaywallInfo?.toKmp()
 
+    /** superwall-android has no way to unload paywalls: a no-op here. */
+    override fun unloadPaywallsForPlacements(placementNames: Set<String>) {}
+
+    /** superwall-android has no way to unload paywalls: a no-op here. */
+    override fun unloadAllPaywalls() {}
+
     override fun preloadAllPaywalls() {
         NativeSuperwall.instance.preloadAllPaywalls()
     }
@@ -888,6 +894,9 @@ internal class AndroidSuperwallBridge : SuperwallBridge {
     override fun setPushToken(token: String) {
         NativeSuperwall.instance.setPushToken(token)
     }
+
+    /** An APNs token means nothing to superwall-android (FCM only): a no-op here. */
+    override fun setPushToken(deviceToken: ByteArray) {}
 
     override fun setNotificationsEnabled(enabled: Boolean) {
         if (enabled) {

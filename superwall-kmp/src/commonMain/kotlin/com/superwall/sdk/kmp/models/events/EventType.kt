@@ -162,6 +162,16 @@ public enum class EventType {
     /** All assignments were confirmed. */
     CONFIRM_ALL_ASSIGNMENTS,
 
+    /**
+     * The user's variant for each experiment in the configuration was chosen:
+     * each time the configuration loads, when the user resets, and when the
+     * variants saved for an identified user replace the ones chosen on the
+     * device (iOS only). [SuperwallEventInfo.params] has `assignments`, the
+     * list as a JSON string, `assignment_count`, and, when known,
+     * `app_transaction_id`, `app_install_date` and `first_seen_date`.
+     */
+    EXPERIMENT_ASSIGNMENTS,
+
     /** The configuration failed to load. */
     CONFIG_FAIL,
 
@@ -249,21 +259,21 @@ public enum class EventType {
     /** The user denied an app store review request (Android only). */
     REVIEW_DENIED,
 
-    /** A Stripe checkout started (iOS only). */
+    /** A Stripe checkout embedded in a paywall started. */
     STRIPE_CHECKOUT_START,
 
-    /** A Stripe checkout was submitted (iOS only). */
+    /** A Stripe checkout embedded in a paywall was submitted. */
     STRIPE_CHECKOUT_SUBMIT,
 
-    /** A Stripe checkout completed (iOS only). */
+    /** A Stripe checkout embedded in a paywall completed. */
     STRIPE_CHECKOUT_COMPLETE,
 
-    /** A Stripe checkout failed (iOS only). */
+    /** A Stripe checkout embedded in a paywall failed. */
     STRIPE_CHECKOUT_FAIL,
 
     /**
      * A paywall sent the user to a web flow in the browser, such as its
-     * checkout page (iOS only).
+     * checkout page.
      */
     TELEPORT_OPEN,
 

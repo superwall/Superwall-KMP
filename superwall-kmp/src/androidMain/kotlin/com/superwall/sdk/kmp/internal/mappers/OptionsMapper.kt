@@ -36,10 +36,10 @@ import com.superwall.sdk.store.testmode.TestModeBehavior as NativeTestModeBehavi
  *
  * - `enableExperimentalDeviceVariables` is actually wired (dead in the
  * Flutter layer).
- * - iOS-only options (`shouldBypassAppTransactionCheck`, `maxConfigRetryCount`,
- *   `shouldShowWebRestorationAlert`, `shouldShowWebPurchaseConfirmationAlert`,
- *   `transactionBackgroundView` semantics aside) are documented no-ops here
- *   because superwall-android has no equivalent fields.
+ * - iOS-only options (`shouldBypassAppTransactionCheck`,
+ *   `shouldShowWebPurchaseConfirmationAlert`, `transactionBackgroundView`
+ *   semantics aside) are documented no-ops here because superwall-android has
+ *   no equivalent fields.
  *
  * `PaywallOptions.onBackPressed` is deliberately NOT wired here: the bridge
  * installs an `OnBackPressedAdapter` on the returned native options so the
@@ -49,12 +49,12 @@ internal fun SuperwallOptions.toNative(): NativeSuperwallOptions {
     val native = NativeSuperwallOptions()
     native.paywalls = paywalls.toNative()
     native.networkEnvironment =
-        // superwall-android 2.10.2 builds every request as `https://<host>`:
-        // the environment's scheme and port are only reported, never used. So
-        // a port has to travel inside the host, and HTTPS can't be changed.
+        // superwall-android 2.12.0+ builds API and collector URLs from the
+        // environment's own scheme and port, so the host stays bare: a port
+        // appended to it as well would give `host:port:port`.
         customNetworkEnvironment?.let { custom ->
             NativeSuperwallOptions.NetworkEnvironment.Custom(
-                baseHost = custom.port?.let { "${custom.baseHost}:$it" } ?: custom.baseHost,
+                baseHost = custom.baseHost,
                 collectorHost = custom.collectorHost,
                 scheme = custom.scheme,
                 port = custom.port,
@@ -65,7 +65,10 @@ internal fun SuperwallOptions.toNative(): NativeSuperwallOptions {
                 NativeSuperwallOptions.NetworkEnvironment.ReleaseCandidate()
             NetworkEnvironment.DEVELOPER -> NativeSuperwallOptions.NetworkEnvironment.Developer()
             // superwall-android has no local environment of its own; these are
-            // the hosts and ports SuperwallKit's `.local` uses, over HTTPS.
+            // the hosts and ports SuperwallKit's `.local` uses. The ports sit in
+            // the hosts because they differ per host and the native port
+            // applies to the API and collector alike; it stays null so the
+            // hosts aren't given a second one.
             NetworkEnvironment.LOCAL ->
                 NativeSuperwallOptions.NetworkEnvironment.Custom(
                     baseHost = "localhost:3000",
@@ -93,11 +96,13 @@ internal fun SuperwallOptions.toNative(): NativeSuperwallOptions {
     native.testModeBehavior = testModeBehavior.toNative()
     native.shouldObservePurchases = shouldObservePurchases
     native.useMockReviews = useMockReviews
+    native.maxConfigRetryCount = maxConfigRetryCount
+    native.enableUserIdSeed = enableUserIdSeed
     // Unset stays the native Unspecified, so a TCF banner's answer still applies.
     adConsent?.let { native.adConsent = it.toNative() }
     customerCenter?.let { native.customerCenter = it.toNative() }
     native.logging = logging.toNative()
-    // shouldBypassAppTransactionCheck / maxConfigRetryCount / storeKitVersion /
+    // shouldBypassAppTransactionCheck / storeKitVersion /
     // devServer: iOS-only, no superwall-android counterpart — documented no-op.
     // localResources is not an option natively: the bridge sets it on the
     // Superwall instance right after configure.
@@ -127,6 +132,7 @@ internal fun PaywallOptions.toNative(): NativePaywallOptions {
             }
         }
     native.shouldShowPurchaseFailureAlert = shouldShowPurchaseFailureAlert
+    native.shouldShowWebRestorationAlert = shouldShowWebRestorationAlert
     native.shouldPreload = shouldPreload
     native.preloadDeviceOverrides = preloadDeviceOverrides.mapKeys { (tier, _) -> tier.toNative() }
     native.automaticallyDismiss = automaticallyDismiss
@@ -147,7 +153,7 @@ internal fun PaywallOptions.toNative(): NativePaywallOptions {
             PresentationHost.IN_WINDOW -> NativePaywallOptions.PresentationHost.IN_WINDOW
         }
     // onBackPressed: installed by the bridge via OnBackPressedAdapter (see KDoc above).
-    // shouldShowWebRestorationAlert / shouldShowWebPurchaseConfirmationAlert /
+    // shouldShowWebPurchaseConfirmationAlert /
     // notificationPermissionsDenied: iOS-only, no superwall-android
     // counterpart — documented no-op.
     return native

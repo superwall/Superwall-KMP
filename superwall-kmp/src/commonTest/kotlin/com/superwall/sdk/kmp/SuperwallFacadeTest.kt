@@ -176,6 +176,8 @@ class SuperwallFacadeTest {
                 "latestPaywallInfo" to { Superwall.latestPaywallInfo },
                 "preloadAllPaywalls" to { Superwall.preloadAllPaywalls() },
                 "preloadPaywalls" to { Superwall.preloadPaywalls(setOf("p")) },
+                "unloadAllPaywalls" to { Superwall.unloadAllPaywalls() },
+                "unloadPaywalls" to { Superwall.unloadPaywalls(setOf("p")) },
                 "togglePaywallSpinner" to { Superwall.togglePaywallSpinner(true) },
                 "overrideProductsByName get" to { Superwall.overrideProductsByName },
                 "overrideProductsByName set" to { Superwall.overrideProductsByName = mapOf("primary" to "id") },
@@ -190,6 +192,7 @@ class SuperwallFacadeTest {
                 "refreshConfiguration" to { Superwall.refreshConfiguration() },
                 "cancelAllScheduledNotifications" to { Superwall.cancelAllScheduledNotifications() },
                 "setPushToken" to { Superwall.setPushToken("token") },
+                "setPushToken(ByteArray)" to { Superwall.setPushToken(byteArrayOf(1, 2)) },
                 "optOutOfNotifications" to { Superwall.optOutOfNotifications() },
                 "optInToNotifications" to { Superwall.optInToNotifications() },
                 "handleNotificationOpen" to { Superwall.handleNotificationOpen(mapOf("sw" to "x")) },
@@ -393,6 +396,16 @@ class SuperwallFacadeTest {
     fun configureDoesNotWireExperimentalDeviceVariablesByDefault() {
         Superwall.configure("pk_test")
         assertTrue(fake.enableExperimentalDeviceVariablesCalls.isEmpty())
+    }
+
+    @Test
+    fun unloadPaywallsForwardsToTheBridge() {
+        Superwall.configure("pk_test")
+        Superwall.unloadPaywalls(setOf("a", "b"))
+        Superwall.unloadAllPaywalls()
+        assertEquals(setOf("a", "b"), fake.lastUnloadedPlacements)
+        assertTrue("unloadPaywallsForPlacements" in fake.calls)
+        assertTrue("unloadAllPaywalls" in fake.calls)
     }
 
     // ---- Streams: seeding, attach transition, no duplicate attach -----------------
@@ -612,6 +625,9 @@ class SuperwallFacadeTest {
             Superwall.cancelAllScheduledNotifications()
             Superwall.setPushToken("fcm-token")
             assertEquals("fcm-token", fake.lastPushToken)
+            val apnsToken = byteArrayOf(0x0A, 0x1B, 0x2C)
+            Superwall.setPushToken(apnsToken)
+            assertTrue(apnsToken.contentEquals(fake.lastApnsPushToken))
             Superwall.optOutOfNotifications()
             Superwall.optInToNotifications()
             assertEquals(listOf(false, true), fake.notificationsEnabledCalls)
@@ -631,6 +647,7 @@ class SuperwallFacadeTest {
                         "refreshConfiguration",
                         "cancelAllScheduledNotifications",
                         "setPushToken",
+                        "setApnsPushToken",
                         "setNotificationsEnabled",
                         "handleNotificationOpen",
                     ),

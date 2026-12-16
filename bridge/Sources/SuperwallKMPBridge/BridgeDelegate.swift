@@ -6,8 +6,8 @@
 //  and the internal SuperwallDelegate that subscribes to Superwall.shared and forwards.
 //
 //  The event switch is a faithful port of the Flutter host's
-//  SuperwallDelegateHost.handleSuperwallEvent (~70 cases in 4.14; 87 in SuperwallKit
-//  4.19.1), with the Flutter mislabels FIXED per
+//  SuperwallDelegateHost.handleSuperwallEvent (~70 cases in 4.14; 88 in SuperwallKit
+//  4.20.1), with the Flutter mislabels FIXED per
 //  - transactionRestore is its own event type (Flutter mislabeled it transactionComplete)
 //  - transactionComplete carries transaction, product AND type (Flutter dropped type)
 //  - nonRecurringProductPurchase carries the TransactionProduct id (Flutter dropped it)
@@ -22,7 +22,7 @@ import SuperwallKit
 
 // MARK: - Event type
 
-/// One value per SuperwallKit.SuperwallEvent case (SuperwallKit 4.19.1: 87 cases),
+/// One value per SuperwallKit.SuperwallEvent case (SuperwallKit 4.20.1: 88 cases),
 /// plus `.unknown` for forward compatibility with future SDK cases
 /// (degrade-never-crash; the raw case description lands in `SWBEventEnvelope.name`).
 @objc(SWBEventType)
@@ -114,6 +114,7 @@ public enum SWBEventType: Int {
   case customerCenterAction = 84
   case customerCenterSurveyResponse = 85
   case customerCenterRefundRequest = 86
+  case experimentAssignments = 87
   /// A SuperwallEvent case this bridge build does not know (forward compat).
   case unknown = 999
 }
@@ -569,6 +570,8 @@ public final class SWBEventEnvelope: NSObject {
       self.init(.configAttributes, params: params)
     case .confirmAllAssignments:
       self.init(.confirmAllAssignments, params: params)
+    case .experimentAssignments:
+      self.init(.experimentAssignments, params: params)
     case .configFail:
       self.init(.configFail, params: params)
     case .adServicesTokenRequestStart:

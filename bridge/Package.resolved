@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superwall/Superwall-iOS",
       "state" : {
-        "revision" : "035d7d093b4f7ae837ae9b80b4ab9fd2b72f1e92",
-        "version" : "4.19.1"
+        "revision" : "1ee00e443cb8778838d195880f7ced667099e6e0",
+        "version" : "4.20.1"
       }
     }
   ],
